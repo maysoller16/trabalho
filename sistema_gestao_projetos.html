@@ -1,0 +1,848 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f3ef;--bg2:#fff;--bg3:#eae9e4;
+  --text:#1a1a18;--text2:#5a5a55;--text3:#9a9a92;
+  --blue:#185FA5;--blue-l:#E6F1FB;--blue-d:#0C447C;
+  --green:#3B6D11;--green-l:#EAF3DE;
+  --amber:#BA7517;--amber-l:#FAEEDA;
+  --red:#A32D2D;--red-l:#FCEBEB;
+  --teal:#0F6E56;--teal-l:#E1F5EE;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --radius:8px;--radius-lg:12px;
+  --shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;--text:#e8e6df;--text2:#a8a69e;--text3:#6a6a62;--border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);}
+}
+body{font-family:"Anthropic Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+/* Layout */
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:220px;background:var(--bg2);border-right:0.5px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+#main{flex:1;overflow-y:auto;background:var(--bg)}
+/* Login */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg)}
+.login-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:2rem;width:380px}
+.login-logo{font-size:22px;font-weight:500;margin-bottom:0.25rem;color:var(--text)}
+.login-sub{font-size:13px;color:var(--text3);margin-bottom:2rem}
+/* Sidebar */
+.sidebar-top{padding:1rem;border-bottom:0.5px solid var(--border)}
+.sidebar-brand{font-size:15px;font-weight:500;color:var(--text)}
+.sidebar-user{font-size:12px;color:var(--text3);margin-top:2px}
+.nav-section{padding:0.75rem 0.5rem 0.25rem;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 12px;margin:1px 6px;border-radius:var(--radius);cursor:pointer;color:var(--text2);font-size:13px;transition:all 0.15s}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--blue-l);color:var(--blue-d);font-weight:500}
+.nav-item i{font-size:16px;width:18px}
+.sidebar-bottom{margin-top:auto;padding:0.75rem;border-top:0.5px solid var(--border)}
+.btn-logout{width:100%;padding:7px;border-radius:var(--radius);border:0.5px solid var(--border2);background:none;color:var(--text2);cursor:pointer;font-size:13px;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-logout:hover{background:var(--red-l);color:var(--red);border-color:var(--red)}
+/* Pages */
+.page{display:none;padding:1.5rem}
+.page.active{display:block}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.page-title{font-size:20px;font-weight:500}
+.page-sub{font-size:13px;color:var(--text3);margin-top:2px}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:none;color:var(--text);cursor:pointer;font-size:13px;transition:all 0.15s;font-family:inherit}
+.btn:hover{background:var(--bg3)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-danger{color:var(--red);border-color:transparent}
+.btn-danger:hover{background:var(--red-l)}
+/* Cards */
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.5rem}
+/* Metric grid */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.metric{background:var(--bg3);border-radius:var(--radius);padding:1rem;text-align:center}
+.metric-val{font-size:28px;font-weight:500;line-height:1}
+.metric-lbl{font-size:12px;color:var(--text3);margin-top:4px}
+/* Table */
+.table-wrap{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg3);padding:9px 14px;font-size:12px;font-weight:500;color:var(--text2);text-align:left;border-bottom:0.5px solid var(--border)}
+td{padding:10px 14px;border-bottom:0.5px solid var(--border);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+/* Forms */
+.form-group{margin-bottom:1rem}
+label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;transition:border 0.15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.modal{background:var(--bg2);border-radius:var(--radius-lg);border:0.5px solid var(--border);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.15)}
+.modal-header{padding:1rem 1.25rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:500}
+.modal-body{padding:1.25rem}
+.modal-footer{padding:1rem 1.25rem;border-top:0.5px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-blue{background:var(--blue-l);color:var(--blue-d)}
+.badge-green{background:var(--green-l);color:var(--green)}
+.badge-amber{background:var(--amber-l);color:var(--amber)}
+.badge-red{background:var(--red-l);color:var(--red)}
+.badge-gray{background:var(--bg3);color:var(--text2)}
+.badge-teal{background:var(--teal-l);color:var(--teal)}
+/* Avatar */
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+/* Progress */
+.progress{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.progress-bar{height:100%;border-radius:3px;background:var(--blue);transition:width 0.3s}
+/* Alert */
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:1rem}
+.alert-red{background:var(--red-l);color:var(--red);border:0.5px solid var(--red)}
+/* Chart bars */
+.bar-chart{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-label{width:120px;font-size:12px;color:var(--text2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:18px;background:var(--bg3);border-radius:3px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:3px;background:var(--blue);transition:width 0.5s}
+.bar-val{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text2)}
+/* Risk indicator */
+.risk-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.empty-state{text-align:center;padding:3rem;color:var(--text3)}
+.empty-state i{font-size:32px;display:block;margin-bottom:8px}
+/* Checkbox multi-select */
+.check-group{border:0.5px solid var(--border2);border-radius:var(--radius);max-height:140px;overflow-y:auto;padding:4px}
+.check-item{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:4px;cursor:pointer;font-size:13px}
+.check-item:hover{background:var(--bg3)}
+.check-item input{width:auto}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo"><i class="ti ti-layout-dashboard" style="color:var(--blue)"></i> ProjectFlow</div>
+    <div class="login-sub">Sistema de Gestão de Projetos</div>
+    <div id="login-alert" class="alert alert-red" style="display:none">Login ou senha incorretos.</div>
+    <div class="form-group"><label>Login</label><input id="inp-login" type="text" placeholder="Ex: admin" value="admin"></div>
+    <div class="form-group"><label>Senha</label><input id="inp-senha" type="password" placeholder="••••••" value="123456"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="doLogin()">
+      <i class="ti ti-login"></i> Entrar
+    </button>
+    <div style="margin-top:1rem;font-size:12px;color:var(--text3);text-align:center">
+      Logins de teste: admin/123456 · gerente/123456 · colaborador/123456
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-brand"><i class="ti ti-layout-dashboard" style="color:var(--blue)"></i> ProjectFlow</div>
+      <div class="sidebar-user" id="sb-user"></div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:0.5rem 0">
+      <div class="nav-section">Visão Geral</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-chart-bar"></i>Dashboard</div>
+      <div class="nav-section">Cadastros</div>
+      <div class="nav-item" onclick="showPage('usuarios',this)" id="nav-usuarios"><i class="ti ti-users"></i>Usuários</div>
+      <div class="nav-item" onclick="showPage('projetos',this)"><i class="ti ti-folder"></i>Projetos</div>
+      <div class="nav-item" onclick="showPage('equipes',this)"><i class="ti ti-team"></i>Equipes</div>
+      <div class="nav-item" onclick="showPage('tarefas',this)"><i class="ti ti-checklist"></i>Tarefas</div>
+      <div class="nav-section">Relatórios</div>
+      <div class="nav-item" onclick="showPage('relatorios',this)"><i class="ti ti-report"></i>Relatórios</div>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout"></i>Sair</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div><div class="page-title">Dashboard</div><div class="page-sub" id="dash-sub"></div></div>
+      </div>
+      <div class="metric-grid" id="dash-metrics"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <div class="card">
+          <div style="font-size:14px;font-weight:500;margin-bottom:1rem">Projetos em Andamento</div>
+          <div id="dash-projetos"></div>
+        </div>
+        <div class="card">
+          <div style="font-size:14px;font-weight:500;margin-bottom:1rem">Desempenho de Colaboradores</div>
+          <div id="dash-colabs"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:500;margin-bottom:1rem"><i class="ti ti-alert-triangle" style="color:var(--amber)"></i> Projetos com Risco de Atraso</div>
+        <div id="dash-atraso"></div>
+      </div>
+    </div>
+
+    <!-- USUÁRIOS -->
+    <div id="page-usuarios" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Usuários</div><div class="page-sub">Cadastro e gerenciamento de usuários do sistema</div></div>
+        <button class="btn btn-primary" id="btn-new-usuario" onclick="openModal('usuario')"><i class="ti ti-plus"></i>Novo Usuário</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nome</th><th>CPF</th><th>Email</th><th>Cargo</th><th>Perfil</th><th>Login</th><th>Ações</th></tr></thead>
+        <tbody id="tb-usuarios"></tbody>
+      </table></div>
+    </div>
+
+    <!-- PROJETOS -->
+    <div id="page-projetos" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Projetos</div><div class="page-sub">Gestão de projetos e alocação de equipes</div></div>
+        <button class="btn btn-primary" id="btn-new-projeto" onclick="openModal('projeto')"><i class="ti ti-plus"></i>Novo Projeto</button>
+      </div>
+      <div class="card-grid" id="cards-projetos"></div>
+    </div>
+
+    <!-- EQUIPES -->
+    <div id="page-equipes" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Equipes</div><div class="page-sub">Cadastro de equipes e seus membros</div></div>
+        <button class="btn btn-primary" id="btn-new-equipe" onclick="openModal('equipe')"><i class="ti ti-plus"></i>Nova Equipe</button>
+      </div>
+      <div class="card-grid" id="cards-equipes"></div>
+    </div>
+
+    <!-- TAREFAS -->
+    <div id="page-tarefas" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Tarefas</div><div class="page-sub">Acompanhamento de tarefas por projeto</div></div>
+        <button class="btn btn-primary" id="btn-new-tarefa" onclick="openModal('tarefa')"><i class="ti ti-plus"></i>Nova Tarefa</button>
+      </div>
+      <div style="margin-bottom:1rem;display:flex;gap:8px;align-items:center">
+        <label style="font-size:13px;color:var(--text2)">Filtrar projeto:</label>
+        <select id="filtro-projeto" onchange="renderTarefas()" style="width:auto">
+          <option value="">Todos</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Título</th><th>Projeto</th><th>Responsável</th><th>Status</th><th>Início Prev.</th><th>Fim Prev.</th><th>Ações</th></tr></thead>
+        <tbody id="tb-tarefas"></tbody>
+      </table></div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div id="page-relatorios" class="page">
+      <div class="page-header">
+        <div><div class="page-title">Relatórios</div><div class="page-sub">Análises e indicadores de desempenho</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <div class="card">
+          <div style="font-size:14px;font-weight:500;margin-bottom:1rem">Status dos Projetos</div>
+          <div id="rel-status"></div>
+        </div>
+        <div class="card">
+          <div style="font-size:14px;font-weight:500;margin-bottom:1rem">Tarefas por Status</div>
+          <div id="rel-tarefas-status"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <div style="font-size:14px;font-weight:500;margin-bottom:1rem">Desempenho Individual — Tarefas</div>
+        <div id="rel-desempenho"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:500;margin-bottom:1rem"><i class="ti ti-alert-triangle" style="color:var(--amber)"></i> Projetos com Risco de Atraso</div>
+        <div id="rel-atraso-detail"></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Modal</div>
+      <button class="btn btn-sm" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="modal-save" onclick="saveModal()"><i class="ti ti-check"></i>Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────
+let currentUser = null;
+let editingId = null;
+let editingType = null;
+
+let usuarios = [
+  {id:1,nome:"Ana Oliveira",cpf:"111.111.111-11",email:"ana@empresa.com",cargo:"Gerente de TI",perfil:"administrador",login:"admin",senha:"123456"},
+  {id:2,nome:"Carlos Lima",cpf:"222.222.222-22",email:"carlos@empresa.com",cargo:"Gerente de Projetos",perfil:"gerente",login:"gerente",senha:"123456"},
+  {id:3,nome:"Beatriz Santos",cpf:"333.333.333-33",email:"beatriz@empresa.com",cargo:"Desenvolvedora",perfil:"colaborador",login:"colaborador",senha:"123456"},
+  {id:4,nome:"Diego Rocha",cpf:"444.444.444-44",email:"diego@empresa.com",cargo:"Designer UX",perfil:"colaborador",login:"diego",senha:"123456"},
+  {id:5,nome:"Fernanda Costa",cpf:"555.555.555-55",email:"fernanda@empresa.com",cargo:"QA Engineer",perfil:"colaborador",login:"fernanda",senha:"123456"},
+];
+
+let projetos = [
+  {id:1,nome:"Sistema ERP",descricao:"Desenvolvimento do novo ERP corporativo",inicio:"2025-01-15",fimPrev:"2025-08-30",status:"em_andamento",gerenteId:2,equipesIds:[1,2]},
+  {id:2,nome:"App Mobile",descricao:"Aplicativo mobile para clientes",inicio:"2025-03-01",fimPrev:"2025-06-15",status:"em_andamento",gerenteId:2,equipesIds:[2]},
+  {id:3,nome:"Portal RH",descricao:"Redesign do portal de recursos humanos",inicio:"2025-02-10",fimPrev:"2025-05-30",status:"planejado",gerenteId:2,equipesIds:[1]},
+  {id:4,nome:"BI Dashboard",descricao:"Painéis de business intelligence",inicio:"2024-10-01",fimPrev:"2025-02-28",status:"concluido",gerenteId:2,equipesIds:[1]},
+];
+
+let equipes = [
+  {id:1,nome:"Time Dev",descricao:"Equipe de desenvolvimento backend e frontend",membrosIds:[3,4]},
+  {id:2,nome:"Time QA",descricao:"Equipe de qualidade e testes",membrosIds:[5,3]},
+];
+
+let tarefas = [
+  {id:1,titulo:"Modelagem do banco de dados",descricao:"Criar esquema relacional do ERP",projetoId:1,responsavelId:3,status:"concluida",inicioPrev:"2025-01-20",fimPrev:"2025-02-10",inicioReal:"2025-01-20",fimReal:"2025-02-08"},
+  {id:2,titulo:"API REST de autenticação",descricao:"Desenvolvimento dos endpoints de auth",projetoId:1,responsavelId:3,status:"em_execucao",inicioPrev:"2025-02-11",fimPrev:"2025-03-15",inicioReal:"2025-02-11",fimReal:""},
+  {id:3,titulo:"Telas de login e cadastro",descricao:"Design e implementação das telas iniciais",projetoId:2,responsavelId:4,status:"em_execucao",inicioPrev:"2025-03-05",fimPrev:"2025-04-10",inicioReal:"2025-03-06",fimReal:""},
+  {id:4,titulo:"Plano de testes regressivos",descricao:"Elaborar plano de testes do ERP",projetoId:1,responsavelId:5,status:"pendente",inicioPrev:"2025-04-01",fimPrev:"2025-05-01",inicioReal:"",fimReal:""},
+  {id:5,titulo:"Integração de pagamentos",descricao:"Integrar gateway de pagamento no app",projetoId:2,responsavelId:3,status:"pendente",inicioPrev:"2025-04-20",fimPrev:"2025-05-30",inicioReal:"",fimReal:""},
+  {id:6,titulo:"Protótipo do portal",descricao:"Wireframes e protótipos do portal RH",projetoId:3,responsavelId:4,status:"concluida",inicioPrev:"2025-02-15",fimPrev:"2025-03-01",inicioReal:"2025-02-15",fimReal:"2025-02-28"},
+];
+
+let nextId = {usuario:6,projeto:5,equipe:3,tarefa:7};
+
+// ─── UTILS ───────────────────────────────────────────────────
+const today = ()=>new Date().toISOString().split('T')[0];
+const fmt = d=>d?d.split('-').reverse().join('/'):'—';
+const getU = id=>usuarios.find(u=>u.id===id);
+const getP = id=>projetos.find(p=>p.id===id);
+const getE = id=>equipes.find(e=>e.id===id);
+
+function statusBadge(s,type='projeto'){
+  if(type==='projeto'){
+    const m={planejado:['badge-gray','Planejado'],em_andamento:['badge-blue','Em Andamento'],concluido:['badge-green','Concluído'],cancelado:['badge-red','Cancelado']};
+    const [cls,lbl]=m[s]||['badge-gray',s];
+    return `<span class="badge ${cls}">${lbl}</span>`;
+  }
+  const m={pendente:['badge-amber','Pendente'],em_execucao:['badge-blue','Em Execução'],concluida:['badge-green','Concluída']};
+  const [cls,lbl]=m[s]||['badge-gray',s];
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function perfilBadge(p){
+  const m={administrador:['badge-red','Administrador'],gerente:['badge-blue','Gerente'],colaborador:['badge-teal','Colaborador']};
+  const [cls,lbl]=m[p]||['badge-gray',p];
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function avatarHtml(nome,size=32,bg='var(--blue-l)',color='var(--blue-d)'){
+  const ini=nome.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase();
+  return `<div class="avatar" style="width:${size}px;height:${size}px;background:${bg};color:${color}">${ini}</div>`;
+}
+
+function isAtrasado(p){
+  if(p.status==='concluido'||p.status==='cancelado')return false;
+  return today()>p.fimPrev;
+}
+
+// ─── AUTH ────────────────────────────────────────────────────
+function doLogin(){
+  const lg=document.getElementById('inp-login').value.trim();
+  const sn=document.getElementById('inp-senha').value;
+  const u=usuarios.find(x=>x.login===lg&&x.senha===sn);
+  if(!u){document.getElementById('login-alert').style.display='block';return;}
+  document.getElementById('login-alert').style.display='none';
+  currentUser=u;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('sb-user').textContent=u.nome+' · '+u.perfil;
+  document.getElementById('dash-sub').textContent='Bem-vindo(a), '+u.nome+'!';
+  // Controle de acesso
+  const isAdmin=u.perfil==='administrador';
+  const isGerente=u.perfil==='gerente'||isAdmin;
+  document.getElementById('nav-usuarios').style.display=isAdmin?'flex':'none';
+  document.getElementById('btn-new-usuario').style.display=isAdmin?'inline-flex':'none';
+  document.getElementById('btn-new-projeto').style.display=isGerente?'inline-flex':'none';
+  document.getElementById('btn-new-equipe').style.display=isGerente?'inline-flex':'none';
+  document.getElementById('btn-new-tarefa').style.display=isGerente?'inline-flex':'none';
+  renderAll();
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  renderPage(id);
+}
+
+function renderPage(id){
+  if(id==='dashboard')renderDashboard();
+  if(id==='usuarios')renderUsuarios();
+  if(id==='projetos')renderProjetos();
+  if(id==='equipes')renderEquipes();
+  if(id==='tarefas')renderTarefas();
+  if(id==='relatorios')renderRelatorios();
+}
+
+function renderAll(){renderDashboard();renderUsuarios();renderProjetos();renderEquipes();renderTarefas();renderRelatorios();}
+
+// ─── DASHBOARD ───────────────────────────────────────────────
+function renderDashboard(){
+  const ativos=projetos.filter(p=>p.status==='em_andamento').length;
+  const tAtribuidas=tarefas.length;
+  const tConcluidas=tarefas.filter(t=>t.status==='concluida').length;
+  const atrasados=projetos.filter(isAtrasado).length;
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric"><div class="metric-val" style="color:var(--blue)">${projetos.length}</div><div class="metric-lbl">Projetos Total</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--amber)">${ativos}</div><div class="metric-lbl">Em Andamento</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--green)">${tConcluidas}</div><div class="metric-lbl">Tarefas Concluídas</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--red)">${atrasados}</div><div class="metric-lbl">Projetos Atrasados</div></div>
+  `;
+  // Projetos em andamento com progresso
+  const andamento=projetos.filter(p=>p.status==='em_andamento');
+  document.getElementById('dash-projetos').innerHTML=andamento.length?andamento.map(p=>{
+    const ts=tarefas.filter(t=>t.projetoId===p.id);
+    const done=ts.filter(t=>t.status==='concluida').length;
+    const pct=ts.length?Math.round(done/ts.length*100):0;
+    return `<div style="margin-bottom:1rem">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:13px;font-weight:500">${p.nome}</span>
+        <span style="font-size:12px;color:var(--text3)">${pct}%</span>
+      </div>
+      <div class="progress"><div class="progress-bar" style="width:${pct}%;background:${isAtrasado(p)?'var(--amber)':'var(--blue)'}"></div></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:3px">${done}/${ts.length} tarefas · Término: ${fmt(p.fimPrev)}</div>
+    </div>`;
+  }).join(''):`<div class="empty-state"><i class="ti ti-folder-off"></i>Nenhum projeto em andamento</div>`;
+  // Desempenho colaboradores
+  const colabs=usuarios.filter(u=>u.perfil==='colaborador'||u.perfil==='gerente');
+  const maxT=Math.max(...colabs.map(u=>{
+    const ts2=tarefas.filter(t=>t.responsavelId===u.id);
+    return ts2.length||1;
+  }));
+  document.getElementById('dash-colabs').innerHTML=`<div class="bar-chart">`+colabs.map(u=>{
+    const ts2=tarefas.filter(t=>t.responsavelId===u.id);
+    const done2=ts2.filter(t=>t.status==='concluida').length;
+    const pct=ts2.length?Math.round(done2/ts2.length*100):0;
+    return `<div class="bar-row">
+      <div class="bar-label">${u.nome.split(' ')[0]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${pct>=70?'var(--green)':pct>=40?'var(--blue)':'var(--amber)'}"></div><span class="bar-val">${done2}/${ts2.length}</span></div>
+    </div>`;
+  }).join('')+'</div>';
+  // Risco de atraso
+  const risco=projetos.filter(isAtrasado);
+  document.getElementById('dash-atraso').innerHTML=risco.length?risco.map(p=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border)">
+      <div class="risk-dot" style="background:var(--red)"></div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${p.nome}</div>
+      <div style="font-size:12px;color:var(--text3)">Término previsto: ${fmt(p.fimPrev)}</div></div>
+      ${statusBadge(p.status)}
+    </div>`).join(''):`<div style="color:var(--text3);font-size:13px;text-align:center;padding:1rem"><i class="ti ti-circle-check" style="color:var(--green)"></i> Nenhum projeto em atraso</div>`;
+}
+
+// ─── USUÁRIOS ────────────────────────────────────────────────
+function renderUsuarios(){
+  const isAdmin=currentUser?.perfil==='administrador';
+  document.getElementById('tb-usuarios').innerHTML=usuarios.map(u=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px">${avatarHtml(u.nome)} ${u.nome}</div></td>
+      <td style="color:var(--text2)">${u.cpf}</td>
+      <td style="color:var(--text2)">${u.email}</td>
+      <td>${u.cargo}</td>
+      <td>${perfilBadge(u.perfil)}</td>
+      <td><code style="font-size:12px">${u.login}</code></td>
+      <td>${isAdmin?`<button class="btn btn-sm" onclick="openModal('usuario',${u.id})"><i class="ti ti-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="delUsuario(${u.id})"><i class="ti ti-trash"></i></button>`:'—'}</td>
+    </tr>`).join('');
+}
+
+function delUsuario(id){
+  if(!confirm('Remover usuário?'))return;
+  usuarios=usuarios.filter(u=>u.id!==id);
+  renderAll();
+}
+
+// ─── PROJETOS ────────────────────────────────────────────────
+function renderProjetos(){
+  const isGerente=currentUser?.perfil!=='colaborador';
+  const statusColors={planejado:'var(--text3)',em_andamento:'var(--blue)',concluido:'var(--green)',cancelado:'var(--red)'};
+  document.getElementById('cards-projetos').innerHTML=projetos.map(p=>{
+    const ger=getU(p.gerenteId);
+    const ts=tarefas.filter(t=>t.projetoId===p.id);
+    const done=ts.filter(t=>t.status==='concluida').length;
+    const pct=ts.length?Math.round(done/ts.length*100):0;
+    const atrs=isAtrasado(p);
+    return `<div class="card" style="border-left:3px solid ${statusColors[p.status]||'var(--border)'}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:14px;font-weight:500">${p.nome}${atrs?'<i class="ti ti-alert-triangle" style="color:var(--amber);margin-left:6px;font-size:13px"></i>':''}</div>
+        ${statusBadge(p.status)}
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">${p.descricao}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">
+        <i class="ti ti-user" style="font-size:13px"></i> ${ger?ger.nome:'—'} &nbsp;·&nbsp;
+        <i class="ti ti-calendar" style="font-size:13px"></i> ${fmt(p.inicio)} → ${fmt(p.fimPrev)}
+      </div>
+      <div class="progress" style="margin-bottom:4px"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <div style="font-size:11px;color:var(--text3);display:flex;justify-content:space-between">
+        <span>${done}/${ts.length} tarefas concluídas</span><span>${pct}%</span>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:6px">
+        ${isGerente?`<button class="btn btn-sm" onclick="openModal('projeto',${p.id})"><i class="ti ti-edit"></i> Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delProjeto(${p.id})"><i class="ti ti-trash"></i></button>`:''}
+        <button class="btn btn-sm" onclick="openModal('alocacao',${p.id})"><i class="ti ti-team"></i> Equipes</button>
+      </div>
+    </div>`;
+  }).join('')||`<div class="empty-state" style="grid-column:1/-1"><i class="ti ti-folder-off"></i>Nenhum projeto cadastrado</div>`;
+}
+
+function delProjeto(id){
+  if(!confirm('Remover projeto? As tarefas vinculadas serão canceladas.'))return;
+  tarefas=tarefas.map(t=>t.projetoId===id?{...t,status:'concluida'}:t);
+  projetos=projetos.filter(p=>p.id!==id);
+  renderAll();
+}
+
+// ─── EQUIPES ─────────────────────────────────────────────────
+function renderEquipes(){
+  const isGerente=currentUser?.perfil!=='colaborador';
+  document.getElementById('cards-equipes').innerHTML=equipes.map(e=>{
+    const ps=projetos.filter(p=>p.equipesIds?.includes(e.id));
+    return `<div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:18px"><i class="ti ti-team"></i></div>
+        <div><div style="font-size:14px;font-weight:500">${e.nome}</div><div style="font-size:12px;color:var(--text3)">${e.descricao}</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);font-weight:500;margin-bottom:6px">Membros (${e.membrosIds.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+        ${e.membrosIds.map(id=>{const u=getU(id);return u?`<span class="badge badge-gray">${u.nome.split(' ')[0]}</span>`:''}).join('')}
+      </div>
+      <div style="font-size:12px;color:var(--text2);font-weight:500;margin-bottom:6px">Projetos (${ps.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+        ${ps.map(p=>`<span class="badge badge-blue">${p.nome}</span>`).join('')||'<span style="font-size:12px;color:var(--text3)">Nenhum</span>'}
+      </div>
+      ${isGerente?`<div style="display:flex;gap:6px">
+        <button class="btn btn-sm" onclick="openModal('equipe',${e.id})"><i class="ti ti-edit"></i> Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delEquipe(${e.id})"><i class="ti ti-trash"></i></button>
+      </div>`:''}
+    </div>`;
+  }).join('')||`<div class="empty-state" style="grid-column:1/-1"><i class="ti ti-team"></i>Nenhuma equipe cadastrada</div>`;
+}
+
+function delEquipe(id){
+  if(!confirm('Remover equipe?'))return;
+  equipes=equipes.filter(e=>e.id!==id);
+  projetos=projetos.map(p=>({...p,equipesIds:(p.equipesIds||[]).filter(eid=>eid!==id)}));
+  renderAll();
+}
+
+// ─── TAREFAS ─────────────────────────────────────────────────
+function renderTarefas(){
+  // Filtro
+  const sel=document.getElementById('filtro-projeto');
+  const oldVal=sel.value;
+  sel.innerHTML='<option value="">Todos os Projetos</option>'+projetos.map(p=>`<option value="${p.id}"${p.id==oldVal?' selected':''}>${p.nome}</option>`).join('');
+  const filtro=parseInt(sel.value)||null;
+  const isGerente=currentUser?.perfil!=='colaborador';
+  let lista=tarefas;
+  if(filtro)lista=lista.filter(t=>t.projetoId===filtro);
+  document.getElementById('tb-tarefas').innerHTML=lista.map(t=>{
+    const p=getP(t.projetoId),u=getU(t.responsavelId);
+    return `<tr>
+      <td><div style="font-weight:500">${t.titulo}</div><div style="font-size:11px;color:var(--text3)">${t.descricao}</div></td>
+      <td>${p?`<span class="badge badge-gray">${p.nome}</span>`:'—'}</td>
+      <td>${u?`<div style="display:flex;align-items:center;gap:6px">${avatarHtml(u.nome,24)} <span>${u.nome.split(' ')[0]}</span></div>`:'—'}</td>
+      <td>${statusBadge(t.status,'tarefa')}</td>
+      <td style="color:var(--text2)">${fmt(t.inicioPrev)}</td>
+      <td style="color:var(--text2)">${fmt(t.fimPrev)}</td>
+      <td>${isGerente?`<button class="btn btn-sm" onclick="openModal('tarefa',${t.id})"><i class="ti ti-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="delTarefa(${t.id})"><i class="ti ti-trash"></i></button>`:'—'}</td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="7"><div class="empty-state"><i class="ti ti-checklist"></i>Nenhuma tarefa</div></td></tr>`;
+}
+
+function delTarefa(id){
+  if(!confirm('Remover tarefa?'))return;
+  tarefas=tarefas.filter(t=>t.id!==id);
+  renderAll();
+}
+
+// ─── RELATÓRIOS ──────────────────────────────────────────────
+function renderRelatorios(){
+  // Status projetos
+  const statusKeys=['planejado','em_andamento','concluido','cancelado'];
+  const statusLabels=['Planejado','Em Andamento','Concluído','Cancelado'];
+  const statusCols=['badge-gray','badge-blue','badge-green','badge-red'];
+  const max1=Math.max(...statusKeys.map(s=>projetos.filter(p=>p.status===s).length),1);
+  document.getElementById('rel-status').innerHTML='<div class="bar-chart">'+statusKeys.map((s,i)=>{
+    const cnt=projetos.filter(p=>p.status===s).length;
+    return `<div class="bar-row"><div class="bar-label">${statusLabels[i]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt/max1*100)}%;background:${['var(--text3)','var(--blue)','var(--green)','var(--red)'][i]}"></div><span class="bar-val">${cnt}</span></div>
+    </div>`;
+  }).join('')+'</div>';
+  // Tarefas por status
+  const tKeys=['pendente','em_execucao','concluida'];
+  const tLabels=['Pendente','Em Execução','Concluída'];
+  const max2=Math.max(...tKeys.map(s=>tarefas.filter(t=>t.status===s).length),1);
+  document.getElementById('rel-tarefas-status').innerHTML='<div class="bar-chart">'+tKeys.map((s,i)=>{
+    const cnt=tarefas.filter(t=>t.status===s).length;
+    return `<div class="bar-row"><div class="bar-label">${tLabels[i]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt/max2*100)}%;background:${['var(--amber)','var(--blue)','var(--green)'][i]}"></div><span class="bar-val">${cnt}</span></div>
+    </div>`;
+  }).join('')+'</div>';
+  // Desempenho individual
+  const allColabs=usuarios.filter(u=>u.perfil==='colaborador'||u.perfil==='gerente');
+  document.getElementById('rel-desempenho').innerHTML=`
+    <table style="width:100%;border-collapse:collapse">
+    <thead><tr style="background:var(--bg3)">
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2)">Colaborador</th>
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2)">Perfil</th>
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2);text-align:center">Atribuídas</th>
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2);text-align:center">Concluídas</th>
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2);text-align:center">Taxa</th>
+    </tr></thead>
+    <tbody>`+allColabs.map(u=>{
+      const ts2=tarefas.filter(t=>t.responsavelId===u.id);
+      const done2=ts2.filter(t=>t.status==='concluida').length;
+      const taxa=ts2.length?Math.round(done2/ts2.length*100):0;
+      return `<tr style="border-bottom:0.5px solid var(--border)">
+        <td style="padding:9px 12px;font-size:13px"><div style="display:flex;align-items:center;gap:8px">${avatarHtml(u.nome,28)} ${u.nome}</div></td>
+        <td style="padding:9px 12px">${perfilBadge(u.perfil)}</td>
+        <td style="padding:9px 12px;text-align:center;font-size:13px">${ts2.length}</td>
+        <td style="padding:9px 12px;text-align:center;font-size:13px;color:var(--green)">${done2}</td>
+        <td style="padding:9px 12px;text-align:center">
+          <span style="font-size:13px;font-weight:500;color:${taxa>=70?'var(--green)':taxa>=40?'var(--blue)':'var(--amber)'}">${taxa}%</span>
+        </td>
+      </tr>`;
+    }).join('')+'</tbody></table>';
+  // Atraso detalhado
+  const risco=projetos.filter(isAtrasado);
+  document.getElementById('rel-atraso-detail').innerHTML=risco.length?`
+    <table style="width:100%;border-collapse:collapse">
+    <thead><tr style="background:var(--bg3)">
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2)">Projeto</th>
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2)">Gerente</th>
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2)">Término Previsto</th>
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2)">Atraso</th>
+      <th style="padding:8px 12px;font-size:12px;font-weight:500;color:var(--text2)">Status</th>
+    </tr></thead>
+    <tbody>`+risco.map(p=>{
+      const ger=getU(p.gerenteId);
+      const dias=Math.floor((new Date()-new Date(p.fimPrev))/86400000);
+      return `<tr style="border-bottom:0.5px solid var(--border)">
+        <td style="padding:9px 12px;font-size:13px;font-weight:500">${p.nome}</td>
+        <td style="padding:9px 12px;font-size:13px">${ger?ger.nome:'—'}</td>
+        <td style="padding:9px 12px;font-size:13px;color:var(--red)">${fmt(p.fimPrev)}</td>
+        <td style="padding:9px 12px;font-size:13px;font-weight:500;color:var(--red)">${dias} dias</td>
+        <td style="padding:9px 12px">${statusBadge(p.status)}</td>
+      </tr>`;
+    }).join('')+'</tbody></table>'
+    :`<div style="text-align:center;padding:1.5rem;color:var(--text3)"><i class="ti ti-circle-check" style="color:var(--green);font-size:24px;display:block;margin-bottom:6px"></i>Nenhum projeto em atraso</div>`;
+}
+
+// ─── MODAL ───────────────────────────────────────────────────
+function openModal(type, id=null){
+  editingType=type;
+  editingId=id;
+  const modal=document.getElementById('modal');
+  const title=document.getElementById('modal-title');
+  const body=document.getElementById('modal-body');
+  let rec=null;
+  if(id){
+    if(type==='usuario')rec=getU(id);
+    if(type==='projeto')rec=getP(id);
+    if(type==='equipe')rec=getE(id);
+    if(type==='tarefa')rec=tarefas.find(t=>t.id===id);
+    if(type==='alocacao')rec=getP(id);
+  }
+  if(type==='usuario'){
+    title.textContent=id?'Editar Usuário':'Novo Usuário';
+    body.innerHTML=`
+      <div class="form-row">
+        <div class="form-group"><label>Nome Completo *</label><input id="f-nome" value="${rec?.nome||''}" placeholder="Nome completo"></div>
+        <div class="form-group"><label>CPF *</label><input id="f-cpf" value="${rec?.cpf||''}" placeholder="000.000.000-00"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email *</label><input id="f-email" type="email" value="${rec?.email||''}" placeholder="email@empresa.com"></div>
+        <div class="form-group"><label>Cargo *</label><input id="f-cargo" value="${rec?.cargo||''}" placeholder="Ex: Desenvolvedor"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Login *</label><input id="f-login" value="${rec?.login||''}" placeholder="login"></div>
+        <div class="form-group"><label>Senha *</label><input id="f-senha" type="password" value="${rec?.senha||''}" placeholder="••••••"></div>
+      </div>
+      <div class="form-group"><label>Perfil *</label>
+        <select id="f-perfil">
+          <option value="colaborador"${rec?.perfil==='colaborador'?' selected':''}>Colaborador</option>
+          <option value="gerente"${rec?.perfil==='gerente'?' selected':''}>Gerente</option>
+          <option value="administrador"${rec?.perfil==='administrador'?' selected':''}>Administrador</option>
+        </select>
+      </div>`;
+  }
+  else if(type==='projeto'){
+    title.textContent=id?'Editar Projeto':'Novo Projeto';
+    const gerentes=usuarios.filter(u=>u.perfil==='gerente'||u.perfil==='administrador');
+    body.innerHTML=`
+      <div class="form-group"><label>Nome do Projeto *</label><input id="f-nome" value="${rec?.nome||''}" placeholder="Nome do projeto"></div>
+      <div class="form-group"><label>Descrição</label><textarea id="f-desc">${rec?.descricao||''}</textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Data de Início *</label><input id="f-inicio" type="date" value="${rec?.inicio||''}"></div>
+        <div class="form-group"><label>Data de Término Prevista *</label><input id="f-fimPrev" type="date" value="${rec?.fimPrev||''}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Status *</label>
+          <select id="f-status">
+            <option value="planejado"${rec?.status==='planejado'?' selected':''}>Planejado</option>
+            <option value="em_andamento"${rec?.status==='em_andamento'?' selected':''}>Em Andamento</option>
+            <option value="concluido"${rec?.status==='concluido'?' selected':''}>Concluído</option>
+            <option value="cancelado"${rec?.status==='cancelado'?' selected':''}>Cancelado</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Gerente Responsável *</label>
+          <select id="f-gerente">${gerentes.map(u=>`<option value="${u.id}"${rec?.gerenteId===u.id?' selected':''}>${u.nome}</option>`).join('')}</select>
+        </div>
+      </div>`;
+  }
+  else if(type==='equipe'){
+    title.textContent=id?'Editar Equipe':'Nova Equipe';
+    body.innerHTML=`
+      <div class="form-group"><label>Nome da Equipe *</label><input id="f-nome" value="${rec?.nome||''}" placeholder="Nome da equipe"></div>
+      <div class="form-group"><label>Descrição</label><textarea id="f-desc">${rec?.descricao||''}</textarea></div>
+      <div class="form-group"><label>Membros (selecione um ou mais)</label>
+        <div class="check-group" id="f-membros">
+          ${usuarios.map(u=>`<label class="check-item"><input type="checkbox" value="${u.id}"${rec?.membrosIds?.includes(u.id)?' checked':''}>${u.nome} <span style="color:var(--text3);font-size:11px">(${u.cargo})</span></label>`).join('')}
+        </div>
+      </div>`;
+  }
+  else if(type==='tarefa'){
+    title.textContent=id?'Editar Tarefa':'Nova Tarefa';
+    const t=rec;
+    body.innerHTML=`
+      <div class="form-group"><label>Título *</label><input id="f-titulo" value="${t?.titulo||''}" placeholder="Título da tarefa"></div>
+      <div class="form-group"><label>Descrição</label><textarea id="f-tdesc">${t?.descricao||''}</textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Projeto *</label>
+          <select id="f-tprojeto">${projetos.map(p=>`<option value="${p.id}"${t?.projetoId===p.id?' selected':''}>${p.nome}</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label>Responsável *</label>
+          <select id="f-tresp">${usuarios.map(u=>`<option value="${u.id}"${t?.responsavelId===u.id?' selected':''}>${u.nome}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="form-group"><label>Status *</label>
+        <select id="f-tstatus">
+          <option value="pendente"${t?.status==='pendente'?' selected':''}>Pendente</option>
+          <option value="em_execucao"${t?.status==='em_execucao'?' selected':''}>Em Execução</option>
+          <option value="concluida"${t?.status==='concluida'?' selected':''}>Concluída</option>
+        </select>
+      </div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px;color:var(--text2)">Datas Previstas</div>
+      <div class="form-row">
+        <div class="form-group"><label>Início Previsto</label><input id="f-tinicPrev" type="date" value="${t?.inicioPrev||''}"></div>
+        <div class="form-group"><label>Fim Previsto</label><input id="f-tfimPrev" type="date" value="${t?.fimPrev||''}"></div>
+      </div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px;color:var(--text2)">Datas Reais</div>
+      <div class="form-row">
+        <div class="form-group"><label>Início Real</label><input id="f-tinicReal" type="date" value="${t?.inicioReal||''}"></div>
+        <div class="form-group"><label>Fim Real</label><input id="f-tfimReal" type="date" value="${t?.fimReal||''}"></div>
+      </div>`;
+  }
+  else if(type==='alocacao'){
+    title.textContent=`Equipes — ${rec.nome}`;
+    document.getElementById('modal-save').textContent='Salvar Alocação';
+    body.innerHTML=`<div class="form-group"><label>Equipes alocadas ao projeto</label>
+      <div class="check-group" id="f-equipes">
+        ${equipes.map(e=>`<label class="check-item"><input type="checkbox" value="${e.id}"${rec.equipesIds?.includes(e.id)?' checked':''}>${e.nome} <span style="color:var(--text3);font-size:11px">(${e.membrosIds.length} membros)</span></label>`).join('')}
+      </div></div>`;
+  }
+  modal.style.display='flex';
+}
+
+function closeModal(){
+  document.getElementById('modal').style.display='none';
+  editingId=null;editingType=null;
+}
+
+function saveModal(){
+  const type=editingType,id=editingId;
+  if(type==='usuario'){
+    const nome=document.getElementById('f-nome').value.trim();
+    const cpf=document.getElementById('f-cpf').value.trim();
+    const email=document.getElementById('f-email').value.trim();
+    const cargo=document.getElementById('f-cargo').value.trim();
+    const login=document.getElementById('f-login').value.trim();
+    const senha=document.getElementById('f-senha').value;
+    const perfil=document.getElementById('f-perfil').value;
+    if(!nome||!cpf||!email||!cargo||!login||!senha){alert('Preencha todos os campos obrigatórios.');return;}
+    if(id){
+      const idx=usuarios.findIndex(u=>u.id===id);
+      usuarios[idx]={...usuarios[idx],nome,cpf,email,cargo,login,senha,perfil};
+    } else {
+      usuarios.push({id:nextId.usuario++,nome,cpf,email,cargo,login,senha,perfil});
+    }
+  }
+  else if(type==='projeto'){
+    const nome=document.getElementById('f-nome').value.trim();
+    const descricao=document.getElementById('f-desc').value.trim();
+    const inicio=document.getElementById('f-inicio').value;
+    const fimPrev=document.getElementById('f-fimPrev').value;
+    const status=document.getElementById('f-status').value;
+    const gerenteId=parseInt(document.getElementById('f-gerente').value);
+    if(!nome||!inicio||!fimPrev){alert('Preencha os campos obrigatórios.');return;}
+    if(id){
+      const idx=projetos.findIndex(p=>p.id===id);
+      projetos[idx]={...projetos[idx],nome,descricao,inicio,fimPrev,status,gerenteId};
+    } else {
+      projetos.push({id:nextId.projeto++,nome,descricao,inicio,fimPrev,status,gerenteId,equipesIds:[]});
+    }
+  }
+  else if(type==='equipe'){
+    const nome=document.getElementById('f-nome').value.trim();
+    const descricao=document.getElementById('f-desc').value.trim();
+    const membrosIds=Array.from(document.querySelectorAll('#f-membros input:checked')).map(c=>parseInt(c.value));
+    if(!nome){alert('Informe o nome da equipe.');return;}
+    if(id){
+      const idx=equipes.findIndex(e=>e.id===id);
+      equipes[idx]={...equipes[idx],nome,descricao,membrosIds};
+    } else {
+      equipes.push({id:nextId.equipe++,nome,descricao,membrosIds});
+    }
+  }
+  else if(type==='tarefa'){
+    const titulo=document.getElementById('f-titulo').value.trim();
+    const descricao=document.getElementById('f-tdesc').value.trim();
+    const projetoId=parseInt(document.getElementById('f-tprojeto').value);
+    const responsavelId=parseInt(document.getElementById('f-tresp').value);
+    const status=document.getElementById('f-tstatus').value;
+    const inicioPrev=document.getElementById('f-tinicPrev').value;
+    const fimPrev=document.getElementById('f-tfimPrev').value;
+    const inicioReal=document.getElementById('f-tinicReal').value;
+    const fimReal=document.getElementById('f-tfimReal').value;
+    if(!titulo){alert('Informe o título da tarefa.');return;}
+    if(id){
+      const idx=tarefas.findIndex(t=>t.id===id);
+      tarefas[idx]={...tarefas[idx],titulo,descricao,projetoId,responsavelId,status,inicioPrev,fimPrev,inicioReal,fimReal};
+    } else {
+      tarefas.push({id:nextId.tarefa++,titulo,descricao,projetoId,responsavelId,status,inicioPrev,fimPrev,inicioReal,fimReal});
+    }
+  }
+  else if(type==='alocacao'){
+    const equipesIds=Array.from(document.querySelectorAll('#f-equipes input:checked')).map(c=>parseInt(c.value));
+    const idx=projetos.findIndex(p=>p.id===id);
+    projetos[idx]={...projetos[idx],equipesIds};
+  }
+  closeModal();
+  renderAll();
+}
+</script>
+</body>
+</html>
